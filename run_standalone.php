@@ -1,0 +1,23 @@
+<?php
+define('MOODLE_INTERNAL', true);
+require_once(__DIR__ . '/../classes/local/analytics.php');
+require_once(__DIR__ . '/../classes/local/event_key.php');
+require_once(__DIR__ . '/../classes/local/prediction_engine.php');
+use local_coursepulse\local\analytics;
+use local_coursepulse\local\event_key;
+use local_coursepulse\local\prediction_engine;
+assert(analytics::inactivity_score(0, 14) === 0);
+assert(analytics::inactivity_score(7, 14) === 50);
+assert(analytics::inactivity_score(21, 14) === 100);
+assert(analytics::engagement_score(1000, 0, 20) === 100);
+$card = ['outcome'=>'completion','horizon_days'=>30,'dataset_id'=>'d1','train_period'=>'2024','test_period'=>'2025','auc'=>0.75,'brier'=>0.15,'calibration_slope'=>0.95,'subgroup_metrics'=>['g1'=>['auc'=>0.7]],'drift_baseline'=>'psi-v1','drift_threshold'=>0.2,'fairness_review'=>'reviewed','sample_counts'=>['train'=>100,'test'=>30],'calibration_method'=>'isotonic','reviewer'=>'reviewer'];
+assert(analytics::validate_model_card($card)['valid'] === true);
+assert(analytics::validate_model_card([])['valid'] === false);
+$event = ['eventname'=>'course_viewed','component'=>'core','userid'=>4,'courseid'=>3,'timecreated'=>123,'objectid'=>1,'contextid'=>2];
+$eventkey = event_key::from_event($event);
+assert($eventkey === event_key::from_event($event));
+$event['userid'] = 5;
+assert($eventkey !== event_key::from_event($event));
+$probability = prediction_engine::predict(['x'=>1], ['intercept'=>0,'weights'=>['x'=>1]]);
+assert($probability > 0.5 && $probability < 1.0);
+echo "CoursePulse standalone tests passed.\n";
