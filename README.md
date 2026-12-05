@@ -160,39 +160,8 @@ CoursePulse is designed around asynchronous event processing.
 The architecture separates Moodle event capture from analytical storage and processing.
 
 **Processing architecture**
-                 MOODLE LMS
-                     |
-                     v
-              Event Observers
-                     |
-                     v
-             Durable Event Queue
-                     |
-          +----------+----------+
-          |                     |
-          v                     v
-     Event Processing     Retry / Backoff
-          |
-          v
-      Feature Store
-          |
-     +----+----------------+
-     |                     |
-     v                     v
- Analytics Engine     Alert Engine
-     |                     |
-     v                     v
- Dashboard             Notifications
-     |
-     v
- Predictive Analytics
-     |
-     v
- External Integrations
-The architecture is designed to minimise the work performed directly during Moodle event handling.
 
-External analytics destinations are accessed through dedicated adapters.
-
+The architecture is designed to minimise the work performed directly during Moodle event handling. External analytics destinations are accessed through dedicated adapters.
 
 
 **Supported analytics destinations**
